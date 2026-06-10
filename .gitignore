@@ -1,0 +1,79 @@
+# ─── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ─── .NET / C# ───────────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+_ReSharper*/
+*.ncrunchproject
+*.ncrunchsolution
+TestResults/
+*.TestResults/
+publish/
+*.pubxml
+*.pubxml.user
+launchSettings.json
+
+# ─── Angular / Node ──────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.env
+
+# ─── Python / Lambda ─────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+*.egg
+.eggs/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.mypy_cache/
+
+# ─── Lambda / SAM ────────────────────────────────────────────────────────────
+.aws-sam/
+samconfig.toml
+env.json
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+# (docker files are tracked; only ignore local overrides)
+docker-compose.override.yml
+
+# ─── Secrets / Env ───────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+appsettings.Local.json
+
+# ─── Logs & temp ─────────────────────────────────────────────────────────────
+*.log
+*.tmp
+*.temp
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── IDE ─────────────────────────────────────────────────────────────────────
+.idea/
+*.swp
+*.swo

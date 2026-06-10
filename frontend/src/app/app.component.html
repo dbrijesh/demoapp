@@ -1,0 +1,14 @@
+<div class="app-shell">
+  <app-sidebar [open]="sidebarOpen()"></app-sidebar>
+  <div class="main-area">
+    <app-navbar
+      [pageTitle]="pageTitle()"
+      [sidebarOpen]="sidebarOpen()"
+      (toggleSidebar)="toggleSidebar()">
+    </app-navbar>
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+<app-toast></app-toast>

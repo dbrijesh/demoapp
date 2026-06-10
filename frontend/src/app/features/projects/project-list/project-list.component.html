@@ -1,0 +1,111 @@
+<div class="project-list-page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Projects</h1>
+    <a routerLink="/projects/new" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Project
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section card">
+    <div class="tab-filters">
+      @for (tab of tabs; track tab) {
+        <button
+          class="filter-tab"
+          [class.active]="activeFilter() === tab"
+          (click)="setFilter(tab)">
+          {{ getTabLabel(tab) }}
+          <span class="tab-count">{{ getTabCount(tab) }}</span>
+        </button>
+      }
+    </div>
+    <div class="search-box">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input
+        type="text"
+        placeholder="Search projects..."
+        class="search-input"
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)">
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <span>Loading projects...</span>
+    </div>
+  } @else if (error()) {
+    <div class="error-state card card-body">
+      <p>{{ error() }}</p>
+      <button class="btn-secondary mt-3" (click)="loadProjects()">Retry</button>
+    </div>
+  } @else if (filteredProjects().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📁</div>
+      <h3>No projects found</h3>
+      <p>{{ searchQuery() ? 'Try a different search term' : 'Create your first project to get started' }}</p>
+      @if (!searchQuery()) {
+        <a routerLink="/projects/new" class="btn-primary mt-3">New Project</a>
+      }
+    </div>
+  } @else {
+    <div class="project-grid">
+      @for (project of filteredProjects(); track project.id) {
+        <a [routerLink]="['/projects', project.id]" class="project-card card">
+          <div class="project-card-header">
+            <div class="project-title-row">
+              <h3 class="project-card-name">{{ project.name }}</h3>
+              <app-status-badge [status]="project.status"></app-status-badge>
+            </div>
+            <p class="project-description">{{ project.description }}</p>
+          </div>
+
+          <div class="project-card-body">
+            <div class="project-meta-row">
+              <div class="meta-item">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>{{ project.ownerName }}</span>
+              </div>
+              <div class="meta-item">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <span>{{ project.milestoneCount }} milestone{{ project.milestoneCount !== 1 ? 's' : '' }}</span>
+              </div>
+            </div>
+
+            <div class="progress-section">
+              <div class="progress-header">
+                <span class="progress-label-text">Task Progress</span>
+                <span class="progress-count">{{ project.completedTaskCount }}/{{ project.taskCount }}</span>
+              </div>
+              <app-progress-bar [value]="getProgress(project)"></app-progress-bar>
+            </div>
+          </div>
+
+          <div class="project-card-footer">
+            <div class="date-item">
+              <span class="date-label">Started</span>
+              <span class="date-value">{{ formatDate(project.startDate) }}</span>
+            </div>
+            @if (project.endDate) {
+              <div class="date-item">
+                <span class="date-label">Due</span>
+                <span class="date-value">{{ formatDate(project.endDate) }}</span>
+              </div>
+            }
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

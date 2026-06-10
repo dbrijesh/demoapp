@@ -1,0 +1,8 @@
+<div class="toast-container">
+  @for (t of toastService.toasts(); track t.id) {
+    <div class="toast" [ngClass]="'toast-' + t.type">
+      <span>{{ t.message }}</span>
+      <button class="toast-close" (click)="dismiss(t.id)">&#x2715;</button>
+    </div>
+  }
+</div>

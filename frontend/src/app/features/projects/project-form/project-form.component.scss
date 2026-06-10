@@ -1,0 +1,78 @@
+.project-form-page {
+  max-width: 800px;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.12s ease;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.form-card {
+  margin-top: 8px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+  }
+
+  .flex-1 {
+    flex: 1;
+  }
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.form-control.error {
+  border-color: var(--color-danger);
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
+  }
+}
+
+.field-error {
+  display: block;
+  font-size: 12px;
+  color: var(--color-danger);
+  margin-top: 4px;
+}
+
+.form-error-banner {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: var(--color-danger);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+  margin-top: 8px;
+}

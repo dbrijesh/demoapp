@@ -1,0 +1,366 @@
+@if (loading()) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <span>Loading project...</span>
+  </div>
+} @else if (error()) {
+  <div class="error-state card card-body">
+    <p>{{ error() }}</p>
+    <button class="btn-secondary mt-3" (click)="loadProject(projectId())">Retry</button>
+  </div>
+} @else if (project()) {
+  <div class="project-detail fade-in">
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="header-left">
+        <a routerLink="/projects" class="back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          Projects
+        </a>
+        <div class="project-title-row">
+          <h1 class="page-title">{{ project()!.name }}</h1>
+          <app-status-badge [status]="project()!.status"></app-status-badge>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" (click)="editProject()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Edit
+        </button>
+        <button class="btn-danger" (click)="deleteProject()" [disabled]="deleting()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/><path d="M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+          {{ deleting() ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">Overview</button>
+      <button class="tab" [class.active]="activeTab() === 'tasks'" (click)="setTab('tasks')">
+        Tasks
+        <span class="tab-badge">{{ project()!.tasks?.length || 0 }}</span>
+      </button>
+      <button class="tab" [class.active]="activeTab() === 'attachments'" (click)="setTab('attachments')">Attachments</button>
+    </div>
+
+    <!-- Overview Tab -->
+    @if (activeTab() === 'overview') {
+      <div class="tab-content">
+        <div class="overview-grid">
+          <!-- Project Info Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Project Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="info-row">
+                <span class="info-label">Description</span>
+                <p class="info-value">{{ project()!.description || 'No description provided.' }}</p>
+              </div>
+              <div class="info-grid">
+                <div class="info-row">
+                  <span class="info-label">Owner</span>
+                  <span class="info-value">{{ project()!.ownerName }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Status</span>
+                  <app-status-badge [status]="project()!.status"></app-status-badge>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Start Date</span>
+                  <span class="info-value">{{ formatDate(project()!.startDate) }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">End Date</span>
+                  <span class="info-value">{{ project()!.endDate ? formatDate(project()!.endDate!) : '—' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Card -->
+          @if (stats()) {
+            <div class="card">
+              <div class="card-header">
+                <h3>Project Statistics</h3>
+              </div>
+              <div class="card-body">
+                <div class="stats-grid">
+                  <div class="stat-item">
+                    <span class="stat-number">{{ stats()!.totalTasks }}</span>
+                    <span class="stat-text">Total Tasks</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-number text-success">{{ stats()!.completedTasks }}</span>
+                    <span class="stat-text">Completed</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-number text-danger">{{ stats()!.overdueTasks }}</span>
+                    <span class="stat-text">Overdue</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-number">{{ stats()!.totalMilestones }}</span>
+                    <span class="stat-text">Milestones</span>
+                  </div>
+                </div>
+                <div class="completion-section">
+                  <app-progress-bar
+                    [value]="stats()!.completionPercentage"
+                    [showLabel]="true"
+                    label="Completion">
+                  </app-progress-bar>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Milestones -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3>Milestones</h3>
+            <div class="card-header-actions">
+              <span class="milestone-count">{{ project()!.milestones?.length || 0 }} total</span>
+              <button class="btn-primary btn-sm" (click)="openAddMilestone()">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Milestone
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            @if (!project()!.milestones || project()!.milestones.length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon">🎯</div>
+                <h3>No milestones yet</h3>
+                <p>Add a milestone to track key deliverables.</p>
+              </div>
+            } @else {
+              <div class="milestone-list">
+                @for (m of project()!.milestones; track m.id) {
+                  <div class="milestone-row">
+                    <div class="milestone-header-row">
+                      <span class="milestone-name">{{ m.name }}</span>
+                      <div class="milestone-row-actions">
+                        <app-status-badge [status]="m.status"></app-status-badge>
+                        <button class="btn-icon" (click)="openEditMilestone(m)" title="Edit milestone">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                          </svg>
+                        </button>
+                        <button class="btn-icon btn-icon-danger" (click)="deleteMilestone(m)" title="Delete milestone">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6"/><path d="M14 11v6"/>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    @if (m.description) {
+                      <p class="milestone-desc">{{ m.description }}</p>
+                    }
+                    <div class="milestone-footer">
+                      <span class="milestone-meta">Due: {{ formatDate(m.dueDate) }}</span>
+                      <span class="milestone-meta">{{ m.completedTaskCount }}/{{ m.taskCount }} tasks</span>
+                      <div class="milestone-progress">
+                        <app-progress-bar [value]="getMilestoneProgress(m)"></app-progress-bar>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Milestone Form Modal -->
+    @if (showMilestoneForm()) {
+      <app-milestone-form
+        [milestone]="editingMilestone()"
+        [projectId]="projectId()"
+        (saved)="onMilestoneSaved($event)"
+        (cancelled)="onMilestoneFormClose()">
+      </app-milestone-form>
+    }
+
+    <!-- Tasks Tab -->
+    @if (activeTab() === 'tasks') {
+      <div class="tab-content">
+        <div class="filters-row">
+          <select class="form-control" style="width:160px;" [value]="taskStatusFilter()" (change)="taskStatusFilter.set($any($event.target).value)">
+            <option value="">All Statuses</option>
+            <option value="Todo">Todo</option>
+            <option value="InProgress">In Progress</option>
+            <option value="InReview">In Review</option>
+            <option value="Done">Done</option>
+            <option value="Blocked">Blocked</option>
+          </select>
+          <select class="form-control" style="width:160px;" [value]="taskAssigneeFilter()" (change)="taskAssigneeFilter.set($any($event.target).value)">
+            <option value="">All Assignees</option>
+            @for (u of users(); track u.id) {
+              <option [value]="u.id">{{ u.fullName }}</option>
+            }
+          </select>
+          <a [routerLink]="['/tasks']" [queryParams]="{project: projectId()}" class="btn-primary btn-sm" style="margin-left:auto;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Task
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            @if (filteredTasks.length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon">✅</div>
+                <h3>No tasks found</h3>
+                <p>No tasks match the current filters.</p>
+              </div>
+            } @else {
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assignee</th>
+                    <th>Due Date</th>
+                    <th>Milestone</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (task of filteredTasks; track task.id) {
+                    <tr>
+                      <td class="task-title">{{ task.title }}</td>
+                      <td><app-status-badge [status]="task.status"></app-status-badge></td>
+                      <td><app-priority-badge [priority]="task.priority"></app-priority-badge></td>
+                      <td>
+                        @if (task.assigneeName) {
+                          <div class="assignee-cell">
+                            <span class="avatar avatar-sm" [style.background]="getAvatarColor(task.assigneeName)">
+                              {{ task.assigneeName.slice(0,2).toUpperCase() }}
+                            </span>
+                            <span>{{ task.assigneeName }}</span>
+                          </div>
+                        } @else {
+                          <span class="text-secondary">—</span>
+                        }
+                      </td>
+                      <td>
+                        <span [class.overdue-text]="task.dueDate && task.dueDate < today && task.status !== 'Done'">
+                          {{ task.dueDate ? formatDate(task.dueDate) : '—' }}
+                        </span>
+                      </td>
+                      <td>{{ task.milestoneName || '—' }}</td>
+                      <td>
+                        <button class="btn-icon btn-icon-danger" (click)="deleteTask(task, $event)" title="Delete task">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6"/><path d="M14 11v6"/>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Attachments Tab -->
+    @if (activeTab() === 'attachments') {
+      <div class="tab-content">
+        <div class="attachments-header">
+          <div class="upload-controls">
+            @if (users().length > 0) {
+              <select class="form-control" style="width:200px;" [value]="selectedUploaderId()" (change)="selectedUploaderId.set($any($event.target).value)">
+                @for (u of users(); track u.id) {
+                  <option [value]="u.id">{{ u.fullName }}</option>
+                }
+              </select>
+            }
+            <input type="file" id="fileInput" style="display:none;" (change)="onFileSelected($event)">
+            <button class="btn-primary" (click)="triggerFileInput()" [disabled]="uploading()">
+              @if (uploading()) {
+                <span>Uploading...</span>
+              } @else {
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload File
+              }
+            </button>
+          </div>
+          @if (uploadError()) {
+            <p class="upload-error">{{ uploadError() }}</p>
+          }
+        </div>
+
+        @if (loadingAttachments()) {
+          <div class="loading-container">
+            <div class="spinner"></div>
+          </div>
+        } @else if (attachments().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">📎</div>
+            <h3>No attachments yet</h3>
+            <p>Upload files to this project.</p>
+          </div>
+        } @else {
+          <div class="card">
+            <div class="attachment-list">
+              @for (att of attachments(); track att.id) {
+                <div class="attachment-row">
+                  <span class="file-icon">{{ getFileIcon(att.contentType) }}</span>
+                  <div class="attachment-info">
+                    <span class="attachment-name">{{ att.fileName }}</span>
+                    <span class="attachment-meta">
+                      {{ formatFileSize(att.fileSizeBytes) }} · {{ att.uploadedByName }} · {{ formatDate(att.uploadedAt) }}
+                    </span>
+                  </div>
+                  <div class="attachment-actions">
+                    <a [href]="att.downloadUrl" target="_blank" class="btn-secondary btn-sm">Download</a>
+                    <button class="btn-icon" (click)="deleteAttachment(att.id)" title="Delete">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/><path d="M14 11v6"/>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

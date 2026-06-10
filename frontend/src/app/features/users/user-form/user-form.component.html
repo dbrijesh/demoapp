@@ -1,0 +1,86 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEdit ? 'Edit Member' : 'Add Team Member' }}</h2>
+      <button class="close-btn" (click)="close()">&#x2715;</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">First Name <span style="color:#DC2626">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="firstName"
+              placeholder="First name"
+              [class.error]="isInvalid('firstName')">
+            @if (isInvalid('firstName')) {
+              <span class="field-error">First name is required</span>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name <span style="color:#DC2626">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="lastName"
+              placeholder="Last name"
+              [class.error]="isInvalid('lastName')">
+            @if (isInvalid('lastName')) {
+              <span class="field-error">Last name is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email <span style="color:#DC2626">*</span></label>
+          <input
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="email@company.com"
+            [class.error]="isInvalid('email')">
+          @if (isInvalid('email')) {
+            <span class="field-error">Valid email is required</span>
+          }
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Role <span style="color:#DC2626">*</span></label>
+            <select class="form-control" formControlName="role">
+              @for (r of roleOptions; track r) {
+                <option [value]="r">{{ r }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department <span style="color:#DC2626">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="department"
+              placeholder="e.g. Engineering"
+              [class.error]="isInvalid('department')">
+            @if (isInvalid('department')) {
+              <span class="field-error">Department is required</span>
+            }
+          </div>
+        </div>
+
+        @if (error()) {
+          <div class="form-error">{{ error() }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          {{ loading() ? 'Saving...' : (isEdit ? 'Update Member' : 'Add Member') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

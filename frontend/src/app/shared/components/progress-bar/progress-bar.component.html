@@ -1,0 +1,15 @@
+<div class="progress-container">
+  @if (showLabel) {
+    <div class="progress-label">
+      <span>{{ label }}</span>
+      <span>{{ clampedValue }}%</span>
+    </div>
+  }
+  <div class="progress-track">
+    <div
+      class="progress-fill"
+      [style.width.%]="clampedValue"
+      [style.background]="fillColor">
+    </div>
+  </div>
+</div>
